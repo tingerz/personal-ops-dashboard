@@ -1,6 +1,17 @@
 import { prisma } from "@/lib/db";
 import { NextRequest } from "next/server";
 
+const ALLOWED_KEYS = [
+  "title",
+  "category",
+  "priority",
+  "status",
+  "dueDate",
+  "snoozedUntil",
+  "notes",
+  "source",
+];
+
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -8,16 +19,23 @@ export async function PATCH(
   const { id } = await params;
   const body = await request.json();
 
-  if (body.dueDate) {
-    body.dueDate = new Date(body.dueDate);
+  const data: Record<string, unknown> = {};
+  for (const key of ALLOWED_KEYS) {
+    if (key in body) {
+      data[key] = body[key];
+    }
   }
-  if (body.snoozedUntil) {
-    body.snoozedUntil = new Date(body.snoozedUntil);
+
+  if (data.dueDate) {
+    data.dueDate = new Date(data.dueDate as string);
+  }
+  if (data.snoozedUntil) {
+    data.snoozedUntil = new Date(data.snoozedUntil as string);
   }
 
   const item = await prisma.item.update({
     where: { id },
-    data: body,
+    data,
     include: { contact: true },
   });
 

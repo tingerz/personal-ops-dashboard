@@ -8,7 +8,7 @@ export default function DailySummary({ items }: { items: Item[] }) {
   const summary = useMemo(() => {
     const active = items.filter((i) => i.status === "active");
     const overdue = active.filter(
-      (i) => i.dueDate && isPast(new Date(i.dueDate))
+      (i) => i.dueDate && isPast(new Date(i.dueDate)) && !isToday(new Date(i.dueDate))
     );
     const dueToday = active.filter(
       (i) => i.dueDate && isToday(new Date(i.dueDate))
