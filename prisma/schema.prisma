@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Item {
+  id            String    @id @default(uuid())
+  rawText       String
+  title         String
+  category      String    // "follow-up" | "task" | "reminder"
+  priority      String    @default("medium") // "high" | "medium" | "low"
+  status        String    @default("active") // "active" | "done" | "snoozed"
+  suggestedDate DateTime?
+  dueDate       DateTime?
+  snoozedUntil  DateTime?
+  source        String    @default("manual") // "manual" | "email" | "meeting" | "calendar"
+  notes         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  contactId String?
+  contact   Contact? @relation(fields: [contactId], references: [id])
+
+  calendarEventId String?
+  calendarEvent   CalendarEvent? @relation(fields: [calendarEventId], references: [id])
+}
+
+model Contact {
+  id        String   @id @default(uuid())
+  name      String
+  email     String?
+  company   String?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items Item[]
+}
+
+model CalendarEvent {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  startTime   DateTime
+  endTime     DateTime
+  location    String?
+  source      String   @default("manual") // "manual" | "ics"
+  icsUrl      String?
+  createdAt   DateTime @default(now())
+
+  items Item[]
+}
